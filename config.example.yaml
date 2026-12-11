@@ -1,0 +1,41 @@
+# Copie para config.yaml e ajuste. Segredos podem vir de variáveis de ambiente: ${NOME}
+
+camera:
+  # RTSP da câmera da porta. Em Tuya costuma ser algo como:
+  #   rtsp://USUARIO:SENHA@IP_DA_CAMERA:554/stream1
+  source: "${CAMERA_RTSP_URL}"
+
+detector:
+  model: yolov8n.pt     # leve; use yolov8s.pt se tiver GPU/CPU forte
+  confidence: 0.4
+  imgsz: 640
+  target_fps: 10        # quadros analisados por segundo
+
+# Linha de entrada/saída, em coordenadas normalizadas (0..1) da imagem.
+# Rode com --show para ver a linha amarela e ajustar.
+line:
+  p1: [0.10, 0.60]
+  p2: [0.90, 0.60]
+  inside_sign: 1        # se "entrou" e "saiu" aparecerem trocados, use -1
+  margin: 0.02          # histerese contra tremida das caixas
+
+rules:
+  exit_grace_seconds: 120          # saída vale até 2 min após o fim da sessão paga
+  people_per_session: 1            # quantas pessoas podem sair por sessão
+  occupancy_tolerance: 0           # folga de pessoas sem sessão (ex.: funcionário)
+  occupancy_alert_after_seconds: 45
+
+alerts:
+  clips_dir: alerts
+  pre_seconds: 8
+  post_seconds: 6
+  cooldown_seconds: 30
+  telegram:
+    bot_token: "${TELEGRAM_BOT_TOKEN}"
+    chat_id: "${TELEGRAM_CHAT_ID}"
+
+# O sistema de pagamento/porta envia eventos para cá (veja README).
+events_server:
+  host: 127.0.0.1       # para outra máquina usar, mude e defina token
+  port: 8765
+  token: "${EVENTS_TOKEN}"
